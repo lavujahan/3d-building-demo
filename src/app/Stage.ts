@@ -107,6 +107,7 @@ export class Stage {
     if (view === 'sky' || !view) dist *= 0.9; if (view === 'night') dist *= this.W < 760 ? 0.86 : 0.85; // the building is slimmer than the box around it
     return { target, dir: d, dist, fov };
   }
+  nightPose() { return this.fit(V(...DIR.night), 'all', 'night'); }
   current(): Pose { const t = this.controls.target.clone(), v = this.cam.position.clone().sub(t); return { target: t, dist: v.length(), dir: v.normalize(), fov: this.cam.fov }; }
   pose(p: Pose) { this.controls.target.copy(p.target); this.cam.position.copy(p.target).addScaledVector(p.dir, p.dist); this.cam.fov = p.fov; this.cam.updateProjectionMatrix(); this.cam.up.set(0, 1, 0); this.cam.lookAt(p.target); }
   move(b: Pose, time = 1.15, done?: () => void) {
