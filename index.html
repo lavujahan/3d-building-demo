@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1a1511" />
+<title>3 BHK Duplex House | 3D view</title>
+<meta name="description" content="Walk through a 3 BHK duplex house in 3D, built from its floor plans." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a1511'/%3E%3Cpath d='M6 16 16 7l10 9v10H6z' fill='%23e3b878'/%3E%3C/svg%3E" />
+<style>
+#load{position:fixed;inset:0;z-index:50;background:#1a1511;color:#f6efe4;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12vh 24px 10vh;box-sizing:border-box;text-align:center;font-family:system-ui,'Segoe UI',sans-serif;transition:opacity .5s}
+#load b{display:block;font:400 26px Georgia,serif;color:#e3b878}#load small{color:#b9ab98;font-size:14px}
+#load p{font:400 clamp(24px,5vw,38px)/1.25 Georgia,serif;margin:0 0 8px}#load .bar{width:min(320px,76vw);height:3px;background:#3b3129;margin:0 auto 12px}#load .bar i{display:block;height:100%;width:4%;background:#e3b878;transition:width .3s}
+</style>
+</head>
+<body>
+<div id="load" role="status"><div><b>3 BHK Duplex House</b><small>28'6" × 43', two floors</small></div><div><p id="lt"></p><small id="ld"></small></div><div><div class="bar"><i id="lb"></i></div><small id="ls">Starting</small></div></div>
+<script>
+(function(){
+  var h=[['Double-height living space','Open up to the roof'],['Three bedrooms','Each with its own toilet'],['Open living and dining',"22'6\" from the front door to the kitchen"],['Separate pooja room','Beside the dining area'],['Walk-in dressing area','In the first floor master bedroom'],['Sitout and garden','At the front of the house']];
+  var i=0;try{i=(+localStorage.getItem('hl')||0)%h.length;localStorage.setItem('hl',i+1)}catch(e){}
+  var $=function(x){return document.getElementById(x)},show=function(){$('lt').textContent=h[i%h.length][0];$('ld').textContent=h[i%h.length][1];i++};show();
+  var t=setInterval(show,2000),w=setTimeout(function(){$('ls').textContent='Still working. The first visit takes longer.'},9000);
+  window.__load=function(p,s){if(!$('load'))return;$('ls').textContent=s;if(p<0){clearTimeout(w);return}$('lb').style.width=Math.max(4,p*100)+'%';if(p>=1){clearInterval(t);clearTimeout(w);var e=$('load');e.style.opacity=0;e.style.pointerEvents='none';setTimeout(function(){e.remove()},520)}};
+})();
+</script>
+<div id="root"></div>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

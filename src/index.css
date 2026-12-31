@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@theme { --color-panel: #1a1511; --color-gold: #e3b878; --color-cream: #f6efe4; --font-serif: Georgia, 'Times New Roman', serif; }
+html, body, #root { height: 100%; margin: 0; overflow: hidden; background: #1a1511; color: #f6efe4; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; overscroll-behavior: none; color-scheme: dark; scrollbar-color: #6b5842 transparent; }
+button { cursor: pointer; } button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #e3b878; outline-offset: 2px; }
+@utility glass { background: rgb(26 21 17 / 0.86); border: 1px solid rgb(255 255 255 / 0.14); }
+@utility no-bar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+input[type='range'] { accent-color: #e3b878; }
+.marker { position: absolute; left: 0; top: 0; visibility: hidden; }
+.marker[data-dot='1'] .full { display: none; } .marker:not([data-dot='1']) .dot { display: none; }
