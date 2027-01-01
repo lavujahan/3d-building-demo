@@ -6,7 +6,8 @@ export const ref: { stage: Stage | null } = { stage: null };
 const S = () => ref.stage!;
 function toOrbit() { if (get().mode !== 'orbit') { set({ mode: 'orbit', room: '', tourName: '', tourAt: 0, hint: '' }); S().leave(); } }
 export const act = {
-  night() { toOrbit(); const f = get().floor; set({ view: 'night', floor: 'all', quad: false, cut: false, apart: false, panel: null }); S().applyCut(); if (f !== 'all') S().applyFloor('all'); S().go('night'); },
+  night() { S().high = get().view === 'night' && get().mode === 'orbit' ? !S().high : true; toOrbit(); // pressed again: between the view from above and the house front
+    const f = get().floor; set({ view: 'night', floor: 'all', quad: false, cut: false, apart: false, panel: null }); S().applyCut(); if (f !== 'all') S().applyFloor('all'); S().go('night'); },
   view(view: View) { toOrbit(); set({ view, quad: false, panel: null }); S().go(view); },
   floor(floor: Floor) { toOrbit(); set({ floor, view: 'sky', quad: false, panel: null, apart: false }); S().applyFloor(floor); S().go('sky'); if (get().cut) S().applyCut(); },
   walk() { set({ mode: 'walk', floor: 'all', panel: null, quad: false, cut: false, apart: false, hint: 'Drag to look around. Use the buttons or W A S D to walk.' }); S().enter('walk'); setTimeout(() => set({ hint: '' }), 4500); },

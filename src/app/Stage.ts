@@ -16,6 +16,7 @@ const get = useStore.getState, set = useStore.setState;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = (t: number) => t * t * (3 - 2 * t);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const NIGHT_HIGH: [number, number, number] = [0.62, 0.56, 0.95]; // the night view from above
 const DIR: Record<View, [number, number, number]> = {
   sky: [0.72, 0.62, 0.92], plan: [1, 1, 1], around: [0.42, 0.62, 0.92], front: [0, 0.2, 1], right: [1, 0.04, 0], rear: [0, 0.04, -1], left: [-1, 0.04, 0], top: [0, 1, 0], night: [-0.2, 0.05, 1],
 };
@@ -23,7 +24,7 @@ type Pose = { target: THREE.Vector3; dir: THREE.Vector3; dist: number; fov: numb
 const nextPaint = () => new Promise<void>((r) => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 120); });
 
 export class Stage {
-  photo!: PhotoRoom; glow!: THREE.Group; night = false; // night: the "Night lights" view is on
+  photo!: PhotoRoom; glow!: THREE.Group; night = false; high = true; // high: the night view is seen from above, as at the start; night: the "Night lights" view is on
   cam = new THREE.PerspectiveCamera(38, 1, 0.05, 700);
   ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -200, 400);
   useOrtho = false; W = 1; Hh = 1; phone = false;
@@ -80,7 +81,7 @@ export class Stage {
   light(evening: boolean) {
     const night = this.night = get().view === 'night' && get().mode === 'orbit', on = evening || night; this.glow.visible = night; this.site.trees.userData.across.visible = !night;
     const s = this.sun, inside = get().mode !== 'orbit'; if (get().mode === 'room' && project.roomPictures) this.photo.show(get().room, evening);
-    if (night) { s.position.set(-16, 20, 24); s.color.set('#93a9e0'); s.intensity = 0.5; this.hemi.color.set('#6f86c4'); this.hemi.groundColor.set('#4b3d38'); this.hemi.intensity = 0.62; this.scene.environmentIntensity = 0.1; this.scene.fog = new THREE.Fog('#5b5f7c', 60, 260); }
+    if (night) { s.position.set(-16, 20, 24); s.color.set('#93a9e0'); s.intensity = this.high ? 1.15 : 0.5; this.hemi.color.set('#6f86c4'); this.hemi.groundColor.set('#4b3d38'); this.hemi.intensity = this.high ? 1.15 : 0.62; /* more moonlight from above, for the roof and garden */ this.scene.environmentIntensity = 0.1; this.scene.fog = new THREE.Fog('#5b5f7c', 60, 260); }
     else if (evening) { s.position.set(17, 7, 26); s.color.set('#ff9d5c'); s.intensity = 1.25; this.hemi.color.set('#7d86b8'); this.hemi.groundColor.set('#574a45'); this.hemi.intensity = 0.75; this.scene.environmentIntensity = 0.16; this.scene.fog = new THREE.Fog('#d9a583', 90, 300); }
     else { s.position.set(20, 31, 17); s.color.set('#fff1da'); s.intensity = 3; this.hemi.color.set('#dbe9f7'); this.hemi.groundColor.set(inside ? '#d3cabb' : '#a8957a'); this.hemi.intensity = inside ? 1.45 : 0.95; this.scene.environmentIntensity = inside ? 0.4 : 0.26; this.scene.fog = new THREE.Fog('#dfe7e9', 90, 300); }
     const mat = this.sky.material as THREE.MeshBasicMaterial; mat.map = this.skies[night ? 2 : evening ? 1 : 0]; mat.needsUpdate = true;
@@ -94,20 +95,20 @@ export class Stage {
     this.lamps.forEach((x, i) => { const o = this.night ? nightLamps[i] : null, h = x.l.userData.home; if (o) { const [a, c] = sheet(o[0], o[1]); x.l.position.set(a, o[2], c); x.l.userData.y = o[2]; } else { x.l.position.set(h[0], h[1], h[2]); x.l.userData.y = h[1]; } });
   }
   bounds(floor: Floor, view?: View) {
-    if (view === 'night') return new THREE.Box3(V(-4.9, -0.9, 5), V(4.9, H.roof + 1.3, 12.2));
+    if (view === 'night' && !this.high) return new THREE.Box3(V(-4.9, -0.9, 5), V(4.9, H.roof + 1.3, 12.2));
     if (view === 'around') return new THREE.Box3(V(-18, 0, -19), V(18, 7, 19));
     const top = floor === 0 ? H.first : floor === 1 ? H.roof : H.roof + H.parapet, g = get().apart ? get().gap * 4 : 0;
-    if (floor === 'all' && !g && (!view || ['sky', 'plan', 'top', 'front'].includes(view))) return new THREE.Box3(V(-5.4, -0.2, -7.4), V(5.4, top - 0.3, 12.2)); // with the compound wall
+    if (floor === 'all' && !g && (!view || ['night', 'sky', 'plan', 'top', 'front'].includes(view))) return new THREE.Box3(V(-5.4, -0.2, -7.4), V(5.4, top - 0.3, 12.2)); // with the compound wall
     return new THREE.Box3(V(-4.6, floor === 1 ? H.first - 0.6 : -0.2, -6.7), V(4.6, top + g * 2, 6.9));
   }
   fit(dir: THREE.Vector3, floor: Floor, view?: View): Pose {
     const box = this.bounds(floor, view), target = box.getCenter(V()), d = dir.clone().normalize(), side = V().crossVectors(V(0, 1, 0), d); if (side.lengthSq() < 1e-10) side.set(1, 0, 0); side.normalize();
     const up = V().crossVectors(d, side), small = this.W < 760, fx = Math.max(0.5, (this.W - (small ? 60 : 170)) / this.W), fy = Math.max(0.42, (this.Hh - (small ? 280 : 160)) / this.Hh), fov = 38, tv = Math.tan((fov * Math.PI) / 360), th = tv * (this.W / this.Hh);
     let dist = 1; for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) { const p = V(x, y, z).sub(target), k = p.dot(d); dist = Math.max(dist, Math.abs(p.dot(side)) / (th * fx) + k, Math.abs(p.dot(up)) / (tv * fy) + k); }
-    if (view === 'sky' || !view) dist *= 0.9; if (view === 'night') dist *= this.W < 760 ? 0.86 : 0.85; // the building is slimmer than the box around it
+    if (view === 'night' && this.high) dist *= 0.9; else if (view === 'sky' || !view) dist *= 0.9; else if (view === 'night') dist *= this.W < 760 ? 0.86 : 0.85; // the building is slimmer than the box around it
     return { target, dir: d, dist, fov };
   }
-  nightPose() { return this.fit(V(...DIR.night), 'all', 'night'); }
+  nightPose() { return this.fit(V(...(this.high ? NIGHT_HIGH : DIR.night)), 'all', 'night'); }
   current(): Pose { const t = this.controls.target.clone(), v = this.cam.position.clone().sub(t); return { target: t, dist: v.length(), dir: v.normalize(), fov: this.cam.fov }; }
   pose(p: Pose) { this.controls.target.copy(p.target); this.cam.position.copy(p.target).addScaledVector(p.dir, p.dist); this.cam.fov = p.fov; this.cam.updateProjectionMatrix(); this.cam.up.set(0, 1, 0); this.cam.lookAt(p.target); }
   move(b: Pose, time = 1.15, done?: () => void) {
@@ -115,8 +116,9 @@ export class Stage {
     this.invalidate();
   }
   go(view: View, instant = false) {
-    if ((view === 'night') !== this.night) this.light(get().evening);
+    if (view === 'night' || this.night) this.light(get().evening);
     const f = get().floor, d = V(...DIR[view]); if (view === 'sky' && f !== 'all') d.set(0.5, 1.25, 0.8);
+    if (view === 'night' && this.high) d.set(...NIGHT_HIGH);
     if (view === 'top') { d.set(0, 1, 0.002); } // same way up as the drawing sheet
     this.leaveOrtho(); this.moved = false; this.controls.enabled = true; this.site.trees.visible = view === 'sky' || view === 'around' || view === 'plan' ? !get().cut : true;
     const side = view === 'front' || view === 'right' || view === 'rear' || view === 'left'; if (side) this.site.trees.visible = false; this.site.walls.visible = !side || view === 'front'; // the compound wall would hide the ground floor

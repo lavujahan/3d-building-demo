@@ -14,9 +14,9 @@ function Rig() {
     const s = new Stage(gl, scene, () => invalidate()); ref.stage = s; s.dpr = gl.getPixelRatio(); s.setDpr = setDpr; s.onTourEnd = () => act.back();
     if (import.meta.env.DEV) { (window as any).__stage = s; (window as any).__export = () => import('./exportScene').then((m) => m.exportScene(s)); }
     s.build((p, t) => window.__load?.(p, t)).then(() => {
-      s.resize(innerWidth, innerHeight); useStore.setState({ ready: true, view: 'night' }); s.light(false); // the site opens on the Night lights view
-      const time = reduced ? 0 : 2.6; const end = s.nightPose(); s.pose({ ...end, dir: end.dir.clone().setX(end.dir.x + 0.32).normalize(), dist: end.dist * 1.22 }); s.move(end, time, () => {
-        useStore.setState({ opening: false }); act.night(); s.warm();
+      s.resize(innerWidth, innerHeight); useStore.setState({ ready: true, view: 'night' }); s.light(false); // the site opens on the Night lights view, seen from above
+      const time = reduced ? 0 : 2.6; const end = s.nightPose(); s.pose({ ...end, dir: end.dir.clone().add({ x: 0.3, y: 0.25, z: 0 } as any).normalize(), dist: end.dist * 1.25 }); s.move(end, time, () => {
+        useStore.setState({ opening: false }); s.go('night'); s.warm();
         if (s.phone) { useStore.setState({ hint: 'One finger rotates. Two fingers move and zoom.' }); setTimeout(() => useStore.setState({ hint: '' }), 2500); }
       });
     }).catch((e) => { console.error(e); window.__load?.(-1, 'This device could not start the 3D view. Please try another browser.'); });

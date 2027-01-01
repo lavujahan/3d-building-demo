@@ -43,7 +43,7 @@ Indoor plants (`src/plants.js`): rubber plant (living), areca palm (sitout, balc
 Four drawings are painted in code in `src/art.js` (artist's impressions, not exact views). Their place and size are the `pictures` list in `src/rooms.js`: paddy fields in the front bedroom; Bhavani Kooduthurai, Kodiveri Falls and Sathyamangalam Hills up the stair wall. The frame and the small wooden handloom in the upstairs passage are in `src/loom.js`.
 
 ## Night lights view
-The site opens on this view (`src/app/Scene.tsx`). Added on request from a reference picture: the house front at dusk (`src/night.js`). Black up-and-down wall lights and light strips under the step edges are part of the model; the glow is painted on see-through cards shown only in this view. `nightLamps` lists the few real lamps; a phone uses the first three. Light positions are a proposal, not on the plans.
+The site opens on this view, seen from above (`src/app/Scene.tsx`). Pressing Night lights again changes between the view from above and the house front (`high` in `src/app/Stage.ts`). Added on request from a reference picture: the house front at dusk (`src/night.js`). Black up-and-down wall lights and light strips under the step edges are part of the model; the glow is painted on see-through cards shown only in this view. `nightLamps` lists the few real lamps; a phone uses the first three. Light positions are a proposal, not on the plans.
 
 ## Tapping a room
 A tapped room opens in the live 3D view (same as Walk inside) and the visitor can walk on from there (`roomPictures: false` in `src/project.ts`). The made pictures described below are switched off at the owner's request; the last set, from before the Erode pieces and new plants, is kept in `tools/photo/old-pictures`.
