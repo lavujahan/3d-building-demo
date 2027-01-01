@@ -56,3 +56,6 @@ A room marker opens a 360° picture of that room, by day and in the evening, fro
 ## Not included yet
 - Street View: needs the exact map position in `src/project.ts`
 - Real neighbourhood from map data: needs the same position
+
+## WhatsApp link preview
+`public/share/preview.jpg` (1200 × 630, made from the Night lights front view) and the house logo files beside it. The tags are in `index.html`; `vite.config.ts` puts the full web address in front of the picture, from Vercel or from `SITE_URL`. The logo is a simple drawn house, to be replaced if the business has its own. WhatsApp keeps old previews for a while.
